@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#4A7C59" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="GestioneFamilia" />
+  <title>GestioneFamilia</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: sans-serif; background: #f0f2f5; }
+    #root { height: 100vh; }
+    .app-loading { display:flex; align-items:center; justify-content:center; height:100vh; font-family:'Nunito',sans-serif; flex-direction:column; gap:16px; }
+  </style>
+</head>
+<body>
+  <div id="root"><div class="app-loading"><div style="font-size:48px">🏡</div><div style="font-size:20px;font-weight:700;color:#4A7C59">GestioneFamilia</div><div style="font-size:13px;color:#718096">Caricamento...</div></div></div>
+  <script type="text/babel" data-presets="react">
+import { useState, useEffect, useRef } from "react";
+
+// ─── CONFIG ────────────────────────────────────────────────────────────────────
+const SPREADSHEET_ID = "1sFVe7hUaIpZxG3yvFlVyZedjwBUUJEyPSTgHXCJVzVk";
+const SERVICE_ACCOUNT_EMAIL = "gestionefamiglia@gestionefamiglia-497110.iam.gserviceaccount.com";
+const PRIVATE_KEY = "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQDK7z69KVQeC828\nf1Rb5gmUlzXOGNRzOOvVS31VC7gsmVTKCS0XLT/IF1kY35AcgMr1TiLHAAJ0PI5b\n7k7Qa2qqlNCveKvbg2FhXdQvR3g8A/cemVOSNbrT1arxZuvsx7HuGeNtRIIIzDIa\nhlMenJbI2h1ye3e3zbiwchgS7kXV+rmzSp1TRBlAXJEPlXmU+3dOzrdrKxjTGKGN\nIbd0uIRcw7kfeGNh+YRlh2FR5WoiKMKFY5c/t6xNlp71GrTse413IXTd32ZDpOmi\nfJu8mXWYnf3rfycaYErfCYG/lZP5yK8CvcB6M5E3gv9ccagqB1DXEHEF8IxHJaCu\nWL+n/kG7AgMBAAECggEAB/NkVOBH+xQL+npOoXnGHvvm+sJ+8wi5jKt0J0nZ7GgR\nf1zpVwLJ1fARkzznFjF27NzOgKzKa9LCN8Mtc/2mud+HZuiRFdJJlW6p/97f92dR\ns5w0PwKQkE4gcBbP4CtZbZ0MC7LnGVXOvLqjNQwo3YkA0FnFW1PZtugGyMRsbgaz\n2evga7FVQQal8Z+4Kbh505SRqQ3TdwxZfXoTgbFnB0k1o3PcUsWC+J1U9LXH3NTd\n9McYpo0mnWFfcTU2ZctIbDmGGAcIrzXwkRoc9XpY9colIO0ZX70nu/+rcgbRNIkh\nk/k0bVf7/GVJbA0BykQMQyOV/OD+RtcWTtafZ9DGUQKBgQDwTcXE6EskU+tU0/+/\nTNFICIa6dVy0KSasjIM3aRkjBGACoN3oOOfeEZchD46EbRCFTTk5ZZ3zE2+/SHWt\n/NUJQaJcjWGuYWm6tEpy14uafzOdwJS5sOGrNyDWB93j4kbRALgRS69CZ7dMUCed\nmIsIQMPI0GEXCi9mL31GCdejyQKBgQDYMJrHYO1dCuTs1+JAzTxXnWF82SS3VC/q\n6qleiRbZrsYPKayurR+RLbj+JyWv+Ui/mQlsJPZ6qVH2YbQfEC9aBJTl2AF8Xu28\nzSkDrjAThEBxV6ixuUT7dy5Z3B2Xw0JhGtYWN+GHb/0aXxkrk1RZrxLiUnFEIpq4\nl46UueITYwKBgQCnCijTe3XgRsVrLgK1A7zmiaa9rh9GzOQpRXNg7RmgEcZ7jT8z\n0Xq8DxYy0RGMVBQL1WZV06E7+uLO4JuM2hdsW8d09oJUKTrJodGuis5sEsfafKfl\nfGMiFSwqG0XOxtfbKNjKjQXC7z2nOoCPOB5NGlf+G3uh/F5+dbxrFyRioQKBgH2i\n0XAozgiSOjPBygSqwPSRy4PIlWPNEwPMV51Owe7DeOp655WjmoK+NZHNokM/9Z0T\nDLzCRlNGbxFl+k1LFJmVrApem45xhGuCNuGiquHMq76ymKCf8IzK2C70kmYN3Ved\nRukmlHQnCsn2liQSvKRZ7/mCu7xC9/NqcDvSQqXNAoGALhnBdK9txZzvI2CCkpRr\nxYDTzPRTFCp0R7PknjnBUfoiXWPF3kjcQAiDxas7kcrGv97dQeDlQs15B2gLIzkC\nW2kf/zEjTRgMam6us3DtQMRNSQjXM8EbvbnHTE4CzsmpOemWgMvTqq5W+K0YqCiV\nfXazKu5SQgpUzNn5D84Zsv4=\n-----END PRIVATE KEY-----\n";
+
+// ─── JWT / SHEETS AUTH ─────────────────────────────────────────────────────────
+async function getAccessToken() {
+  const now = Math.floor(Date.now() / 1000);
+  const header = { alg: "RS256", typ: "JWT" };
+  const payload = {
+    iss: SERVICE_ACCOUNT_EMAIL,
+    scope: "https://www.googleapis.com/auth/spreadsheets",
+    aud: "https://oauth2.googleapis.com/token",
+    exp: now + 3600,
+    iat: now,
+  };
+  const b64 = (obj) => btoa(unescape(encodeURIComponent(JSON.stringify(obj)))).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
+  const unsigned = `${b64(header)}.${b64(payload)}`;
+  const key = await importPrivateKey(PRIVATE_KEY);
+  const sig = await window.crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(unsigned));
+  const jwt = `${unsigned}.${btoa(String.fromCharCode(...new Uint8Array(sig))).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_")}`;
+  const res = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: `grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=${jwt}`
+  });
+  const data = await res.json();
+  return data.access_token;
+}
+
+async function importPrivateKey(pem) {
+  const pemBody = pem.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\n/g, "");
+  const binary = Uint8Array.from(atob(pemBody), c => c.charCodeAt(0));
+  return window.crypto.subtle.importKey("pkcs8", binary.buffer, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+}
+
+// ─── SHEETS DB ─────────────────────────────────────────────────────────────────
+const tokenCache = { token: null, exp: 0 };
+async function token() {
+  if (tokenCache.token && Date.now() < tokenCache.exp) return tokenCache.token;
+  tokenCache.token = await getAccessToken();
+  tokenCache.exp = Date.now() + 3500000;
+  return tokenCache.token;
+}
+
+async function sheetsGet(sheet) {
+  const t = await token();
+  const res = await fetch(
+    `https://sheets.googleapis.com/v4/spreadsheets/${SPREADSHEET_ID}/values/${encodeURIComponent(sheet)}!A1:A1`,
+    { headers: { Authorization: `Bearer ${t}` } }
+  );
+  if (!res.ok) return null;
+  const data = await res.json();
+  const val = data.values?.[0]?.[0];
+  if (!val) return null;
+  try { return JSON.parse(val); } catch { return null; }
+}
+
+async function sheetsSet(sheet, value) {
+  const t = await token();
+  // ensure sheet exists first
+  await ensureSheet(sheet);
+  const body = { values: [[JSON.stringify(value)]] };
+  await fetch(
+    `https://sheets.googleapis.com/v4/spreadsheets/${SPREADSHEET_ID}/values/${encodeURIComponent(sheet)}!A1?valueInputOption=RAW`,
+    { method: "PUT", headers: { Authorization: `Bearer ${t}`, "Content-Type": "application/json" }, body: JSON.stringify(body) }
+  );
+}
+
+async function ensureSheet(name) {
+  const t = await token();
+  const res = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SPREADSHEET_ID}`, { headers: { Authorization: `Bearer ${t}` } });
+  const data = await res.json();
+  const exists = data.sheets?.some(s => s.properties.title === name);
+  if (!exists) {
+    await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SPREADSHEET_ID}:batchUpdate`, {
+      method: "POST", headers: { Authorization: `Bearer ${t}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ requests: [{ addSheet: { properties: { title: name } } }] })
+    });
+  }
+}
+
+// DB object mirroring old window.storage API
+const DB = {
+  async get(key) { try { return await sheetsGet(key); } catch { return null; } },
+  async set(key, val) { try { await sheetsSet(key, val); } catch(e) { console.error("DB set error", e); } },
+};
+
+// ─── UTILS ────────────────────────────────────────────────────────────────────
+function uid() { return Math.random().toString(36).slice(2, 9); }
+function today() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function fmtDate(s) { if(!s) return ""; const [y,m,d] = s.split("-"); return `${d}/${m}/${y}`; }
+function daysUntil(s) { if(!s) return null; return Math.ceil((new Date(s) - new Date(today())) / 86400000); }
+
+const COLORS = ["#E57373","#F06292","#BA68C8","#7986CB","#4DB6AC","#81C784","#FFD54F","#FF8A65","#90A4AE"];
+const EMOJIS = ["😊","👨","👩","👦","👧","🧑","👴","👵","🐱","🐶","🦊","🐻","🌟","🎮","🎨","📚","⚽","🎵","🌈","🦄"];
+const MONTHS = ["Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno","Luglio","Agosto","Settembre","Ottobre","Novembre","Dicembre"];
+const DAYS = ["Lun","Mar","Mer","Gio","Ven","Sab","Dom"];
+const MEAL_EMOJIS = {"Colazione":"☀️","Pranzo":"🍽️","Cena":"🌙","Spuntino":"🍎","Merenda":"🧃"};
+const DEFAULT_MEALS = ["Colazione","Pranzo","Cena"];
+
+const MODULES = [
+  { id:"home",       icon:"🏠", label:"Home",        group:"Casa",     priv:false },
+  { id:"bollette",   icon:"📋", label:"Bollette",    group:"Casa",     priv:false },
+  { id:"conto",      icon:"💰", label:"Conto",       group:"Casa",     priv:false },
+  { id:"contatti",   icon:"👥", label:"Contatti",    group:"Casa",     priv:false },
+  { id:"spesa",      icon:"🛒", label:"Lista Spesa", group:"Cucina",   priv:false },
+  { id:"menu",       icon:"🍽️", label:"Menù",        group:"Cucina",   priv:false },
+  { id:"dispensa",   icon:"🏪", label:"Dispensa",    group:"Cucina",   priv:false },
+  { id:"nutri",      icon:"🥗", label:"NutriAI",     group:"Cucina",   priv:true  },
+  { id:"calendario", icon:"📅", label:"Calendario",  group:"Famiglia", priv:"mix" },
+  { id:"salute",     icon:"💊", label:"Salute",      group:"Famiglia", priv:false },
+  { id:"task",       icon:"✅", label:"Task",        group:"Famiglia", priv:true  },
+];
+
+// ─── CSS ──────────────────────────────────────────────────────────────────────
+const css = `
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Lato:wght@300;400;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Lato',sans-serif;background:#f0f2f5;color:#2d3748}
+:root{
+  --primary:#4A7C59;--pl:#6BAA7B;--pp:#E8F5E9;
+  --accent:#FF7043;--ap:#FBE9E7;
+  --blue:#4A90D9;--bp:#E3F0FB;
+  --amber:#F59E0B;--ambp:#FEF3C7;
+  --red:#EF4444;--rp:#FEE2E2;
+  --teal:#14B8A6;--tp:#CCFBF1;
+  --purple:#8B5CF6;--purp:#EDE9FE;
+  --bg:#f0f2f5;--card:#fff;--border:#e2e8f0;
+  --text:#2d3748;--muted:#718096;--subtle:#a0aec0;
+}
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:240px;background:linear-gradient(180deg,#1a3a27,#243b2f);color:#e8f5e1;display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
+.logo-wrap{padding:20px 16px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
+.logo{font-family:'Nunito',sans-serif;font-size:20px;font-weight:800;color:#a8d5b5}
+.logo-sub{font-size:11px;color:rgba(255,255,255,.4);margin-top:2px}
+.prof-btn{padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px;cursor:pointer;transition:background .15s}
+.prof-btn:hover{background:rgba(255,255,255,.06)}
+.av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;border:2px solid rgba(255,255,255,.2)}
+.prof-name{font-size:13px;font-weight:600;color:#e8f5e1}
+.prof-hint{font-size:10px;color:rgba(255,255,255,.4)}
+.s-group{padding:14px 10px 4px;font-size:10px;font-weight:700;letter-spacing:1.2px;color:rgba(255,255,255,.3);text-transform:uppercase}
+.s-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:8px;margin:1px 6px;cursor:pointer;transition:background .15s;font-size:14px;color:rgba(255,255,255,.7)}
+.s-item:hover{background:rgba(255,255,255,.08);color:#e8f5e1}
+.s-item.active{background:rgba(168,213,181,.15);color:#a8d5b5;font-weight:600}
+.s-icon{font-size:17px;width:24px;text-align:center}
+.s-tag{margin-left:auto;font-size:10px;opacity:.4}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:64px;background:var(--card);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:16px;flex-shrink:0}
+.tb-title{font-family:'Nunito',sans-serif;font-weight:800;font-size:18px}
+.tb-sub{font-size:12px;color:var(--muted);margin-left:2px}
+.content{flex:1;overflow-y:auto;padding:24px}
+.card{background:var(--card);border-radius:14px;border:1px solid var(--border);padding:20px;margin-bottom:16px}
+.ct{font-family:'Nunito',sans-serif;font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{background:var(--card);border-radius:12px;border:1px solid var(--border);padding:16px;text-align:center}
+.stat-v{font-family:'Nunito',sans-serif;font-size:26px;font-weight:800;margin-bottom:4px}
+.stat-l{font-size:12px;color:var(--muted)}
+.btn{padding:9px 18px;border-radius:9px;border:none;cursor:pointer;font-size:14px;font-weight:600;font-family:'Lato',sans-serif;transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+.btn-p{background:var(--primary);color:white}.btn-p:hover{background:var(--pl)}
+.btn-a{background:var(--accent);color:white}
+.btn-g{background:transparent;border:1px solid var(--border);color:var(--text)}.btn-g:hover{background:var(--bg)}
+.btn-sm{padding:6px 12px;font-size:12px;border-radius:7px}
+.btn-d{background:var(--rp);color:var(--red);border:1px solid #fca5a5}
+.btn-fw{width:100%;justify-content:center}
+.ib{width:34px;height:34px;border-radius:8px;border:1px solid var(--border);background:var(--card);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px}
+.ib:hover{background:var(--bg)}
+.fg{margin-bottom:12px}
+.fl{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+.fi{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:9px;font-size:14px;font-family:'Lato',sans-serif;outline:none;background:white;color:var(--text)}
+.fi:focus{border-color:var(--primary)}
+.fsel{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:9px;font-size:14px;outline:none;background:white;color:var(--text)}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.bg{background:var(--pp);color:var(--primary)}
+.br{background:var(--rp);color:var(--red)}
+.ba{background:var(--ambp);color:#b45309}
+.bb{background:var(--bp);color:var(--blue)}
+.bt{background:var(--tp);color:var(--teal)}
+.bgr{background:var(--bg);color:var(--muted)}
+.li{display:flex;align-items:center;gap:12px;padding:12px;border-radius:10px;border:1px solid var(--border);margin-bottom:8px;background:white}
+.li:hover{box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px}
+.mcard{background:white;border-radius:18px;padding:24px;width:100%;max-width:480px;max-height:85vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.mt{font-family:'Nunito',sans-serif;font-weight:800;font-size:18px}
+.mc{width:30px;height:30px;border-radius:50%;background:var(--bg);border:none;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}
+.ps{position:fixed;inset:0;background:linear-gradient(135deg,#1a3a27,#243b2f);display:flex;align-items:center;justify-content:center;z-index:2000}
+.pc{background:rgba(255,255,255,.97);border-radius:24px;padding:36px;width:100%;max-width:440px;text-align:center}
+.pg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.po{padding:16px 10px;border-radius:14px;border:2px solid transparent;cursor:pointer;transition:all .2s}
+.po:hover,.po.sel{border-color:var(--primary);background:var(--pp)}
+.tabs{display:flex;gap:4px;background:var(--bg);border-radius:10px;padding:4px;margin-bottom:20px}
+.tab{flex:1;padding:8px;text-align:center;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;color:var(--muted)}
+.tab.active{background:white;color:var(--primary);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cal-hd{text-align:center;font-size:11px;font-weight:700;color:var(--muted);padding:6px 0;text-transform:uppercase}
+.cal-d{min-height:44px;padding:4px;border-radius:8px;cursor:pointer;transition:background .15s;position:relative}
+.cal-d:hover{background:var(--pp)}
+.cal-d.today{background:var(--pp)}.cal-d.today .dn{background:var(--primary);color:white;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center}
+.cal-d.om{opacity:.35}
+.cal-d.sel{background:var(--ap)}
+.dn{font-size:13px;width:24px;height:24px;display:flex;align-items:center;justify-content:center}
+.dots{display:flex;gap:2px;flex-wrap:wrap;margin-top:2px}
+.dot{width:5px;height:5px;border-radius:50%}
+.mbar{height:8px;border-radius:4px;overflow:hidden;background:#f0f2f5;margin-top:4px}
+.mfill{height:100%;border-radius:4px;transition:width .6s}
+.wc{width:32px;height:32px;border-radius:6px;border:1.5px solid #93C5FD;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px}
+.wc.on{background:#DBEAFE;border-color:#60A5FA}
+.alert{padding:12px 16px;border-radius:10px;font-size:13px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.al-r{background:var(--rp);color:#991b1b;border:1px solid #fca5a5}
+.al-a{background:var(--ambp);color:#92400e;border:1px solid #fcd34d}
+.al-g{background:var(--pp);color:#14532d;border:1px solid #86efac}
+.gc{padding:14px 10px;border-radius:12px;border:2px solid var(--border);cursor:pointer;text-align:center;transition:all .2s;font-size:12px;font-weight:600;color:var(--muted)}
+.gc:hover,.gc.sel{border-color:var(--primary);background:var(--pp);color:var(--primary)}
+.gc-i{font-size:24px;display:block;margin-bottom:4px}
+.spin{display:inline-block;width:18px;height:18px;border:2px solid rgba(255,255,255,.3);border-top:2px solid white;border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.loading-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;gap:16px;font-family:'Nunito',sans-serif}
+.loading-bar{width:200px;height:4px;background:#e2e8f0;border-radius:2px;overflow:hidden}
+.loading-fill{height:100%;background:var(--primary);border-radius:2px;animation:lf 1.5s ease-in-out infinite}
+@keyframes lf{0%{width:0%;margin-left:0}50%{width:60%;margin-left:20%}100%{width:0%;margin-left:100%}}
+@media(max-width:768px){
+  .sidebar{display:none}.mob-nav{display:flex!important}
+  .content{padding:16px;padding-bottom:72px}
+  .g2,.g3,.g4{grid-template-columns:1fr}.fr{grid-template-columns:1fr}
+}
+.mob-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--border);z-index:100;overflow-x:auto}
+.mn-i{flex:0 0 auto;padding:8px 14px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font-size:10px;color:var(--muted)}
+.mn-i.active{color:var(--primary);font-weight:700}
+.mn-icon{font-size:20px}
+`;
+
+// ─── MAIN APP ──────────────────────────────────────────────────────────────────
+export default function App() {
+  const [profile, setProfile] = useState(null);
+  const [profiles, setProfiles] = useState([]);
+  const [mod, setMod] = useState("home");
+  const [loading, setLoading] = useState(true);
+  const [dbStatus, setDbStatus] = useState("Connessione a Google Sheets...");
+
+  useEffect(() => {
+    (async () => {
+      try {
+        setDbStatus("Autenticazione con Google...");
+        // load profiles from shared sheet
+        const profs = await DB.get("profiles") || [];
+        setProfiles(profs);
+        setDbStatus("Caricamento profilo...");
+        // device profile stored locally
+        const devId = localStorage.getItem("cv_profile_id");
+        if (devId && profs.find(p => p.id === devId)) {
+          setProfile(profs.find(p => p.id === devId));
+        }
+        setDbStatus("");
+      } catch(e) {
+        setDbStatus("Errore connessione DB: " + e.message);
+      }
+      setLoading(false);
+    })();
+  }, []);
+
+  const saveProfiles = async (p) => { setProfiles(p); await DB.set("profiles", p); };
+  const selectProfile = (p) => { setProfile(p); localStorage.setItem("cv_profile_id", p.id); };
+
+  if (loading) return (
+    <div className="loading-screen">
+      <div style={{fontSize:48}}>🏡</div>
+      <div style={{fontFamily:"Nunito",fontWeight:800,fontSize:24,color:"#4A7C59"}}>GestioneFamilia</div>
+      <div className="loading-bar"><div className="loading-fill"/></div>
+      <div style={{fontSize:13,color:"#718096"}}>{dbStatus}</div>
+    </div>
+  );
+
+  if (dbStatus && dbStatus.startsWith("Errore")) return (
+    <div className="loading-screen">
+      <div style={{fontSize:48}}>⚠️</div>
+      <div style={{fontFamily:"Nunito",fontWeight:700,fontSize:18,color:"#EF4444",maxWidth:400,textAlign:"center"}}>{dbStatus}</div>
+      <button className="btn btn-p" onClick={() => window.location.reload()}>Riprova</button>
+    </div>
+  );
+
+  if (!profile) return <ProfileSetup profiles={profiles} onSave={saveProfiles} onSelect={selectProfile} />;
+
+  const groups = [...new Set(MODULES.map(m => m.group))];
+  const active = MODULES.find(m => m.id === mod);
+
+  return (
+    <>
+      <style>{css}</style>
+      <div className="app">
+        <aside className="sidebar">
+          <div className="logo-wrap">
+            <div className="logo">🏡 GestioneFamilia</div>
+            <div className="logo-sub">La tua famiglia, organizzata</div>
+          </div>
+          <div className="prof-btn" onClick={() => setMod("__profile__")}>
+            <div className="av" style={{background:profile.color}}>{profile.emoji}</div>
+            <div><div className="prof-name">{profile.name}</div><div className="prof-hint">Cambia profilo</div></div>
+          </div>
+          {groups.map(g => (
+            <div key={g}>
+              <div className="s-group">{g}</div>
+              {MODULES.filter(m => m.group===g).map(m => (
+                <div key={m.id} className={`s-item${mod===m.id?" active":""}`} onClick={() => setMod(m.id)}>
+                  <span className="s-icon">{m.icon}</span><span>{m.label}</span>
+                  {m.priv===true && <span className="s-tag">🔒</span>}
+                  {m.priv==="mix" && <span className="s-tag">🌍🔒</span>}
+                </div>
+              ))}
+            </div>
+          ))}
+          <div style={{padding:"12px 16px",marginTop:"auto",borderTop:"1px solid rgba(255,255,255,.08)"}}>
+            <div style={{fontSize:11,color:"rgba(255,255,255,.3)",display:"flex",alignItems:"center",gap:6}}>
+              <span style={{width:6,height:6,borderRadius:"50%",background:"#4DB6AC",display:"inline-block"}}></span>
+              Google Sheets DB
+            </div>
+          </div>
+        </aside>
+
+        <div className="main">
+          <div className="topbar">
+            <span style={{fontSize:22}}>{active?.icon||"👤"}</span>
+            <div>
+              <div className="tb-title">{mod==="__profile__"?"Profili":active?.label}</div>
+              <div className="tb-sub">{new Date().toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"})}</div>
+            </div>
+            <div style={{marginLeft:"auto",display:"flex",alignItems:"center",gap:8}}>
+              <div style={{fontSize:11,color:"var(--muted)",background:"var(--pp)",padding:"4px 10px",borderRadius:20}}>☁️ Google Sheets</div>
+              <div className="av" style={{background:profile.color,width:34,height:34,borderRadius:"50%",cursor:"pointer",fontSize:16}} onClick={() => setMod("__profile__")}>{profile.emoji}</div>
+            </div>
+          </div>
+          <div className="content">
+            {mod==="home"        && <HomeModule profile={profile} setMod={setMod} />}
+            {mod==="bollette"    && <BolletteModule />}
+            {mod==="conto"       && <ContoModule profile={profile} />}
+            {mod==="contatti"    && <ContattiModule />}
+            {mod==="spesa"       && <SpesaModule profile={profile} />}
+            {mod==="menu"        && <MenuModule />}
+            {mod==="dispensa"    && <DispensaModule />}
+            {mod==="nutri"       && <NutriModule profile={profile} />}
+            {mod==="calendario"  && <CalendarioModule profile={profile} />}
+            {mod==="salute"      && <SaluteModule />}
+            {mod==="task"        && <TaskModule profile={profile} />}
+            {mod==="__profile__" && <ProfileManager profiles={profiles} profile={profile} onSave={saveProfiles} onSelect={selectProfile} />}
+          </div>
+        </div>
+
+        <nav className="mob-nav">
+          {MODULES.map(m => (
+            <div key={m.id} className={`mn-i${mod===m.id?" active":""}`} onClick={() => setMod(m.id)}>
+              <span className="mn-icon">{m.icon}</span><span>{m.label}</span>
+            </div>
+          ))}
+        </nav>
+      </div>
+    </>
+  );
+}
+
+// ─── PROFILE SETUP ────────────────────────────────────────────────────────────
+function ProfileSetup({ profiles, onSave, onSelect }) {
+  const [newName, setNewName] = useState("");
+  const [newEmoji, setNewEmoji] = useState("😊");
+  const [newColor, setNewColor] = useState(COLORS[0]);
+  const [creating, setCreating] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  const choose = (p) => onSelect(p);
+  const create = async () => {
+    if (!newName.trim()) return;
+    setSaving(true);
+    const p = { id: uid(), name: newName.trim(), emoji: newEmoji, color: newColor };
+    await onSave([...profiles, p]);
+    onSelect(p);
+    setSaving(false);
+  };
+
+  return (
+    <div className="ps">
+      <div className="pc">
+        <div style={{fontSize:40,marginBottom:10}}>🏡</div>
+        <h1 style={{fontFamily:"Nunito",fontWeight:800,fontSize:24,marginBottom:6}}>GestioneFamilia</h1>
+        <p style={{color:"#718096",fontSize:14,marginBottom:6}}>Chi sei su questo dispositivo?</p>
+        <div style={{fontSize:12,color:"#4DB6AC",marginBottom:20}}>☁️ Dati salvati su Google Sheets</div>
+        {profiles.length > 0 && (
+          <div className="pg">
+            {profiles.map(p => (
+              <div key={p.id} className="po" onClick={() => choose(p)}>
+                <div style={{background:p.color,borderRadius:"50%",width:48,height:48,display:"flex",alignItems:"center",justifyContent:"center",margin:"0 auto 6px",fontSize:24}}>{p.emoji}</div>
+                <div style={{fontSize:13,fontWeight:600}}>{p.name}</div>
+              </div>
+            ))}
+          </div>
+        )}
+        {!creating && <button className="btn btn-g btn-fw" style={{marginTop:12}} onClick={() => setCreating(true)}>+ Crea nuovo profilo</button>}
+        {creating && (
+          <div style={{marginTop:16,textAlign:"left"}}>
+            <div className="fg"><label className="fl">Nome</label><input className="fi" value={newName} onChange={e=>setNewName(e.target.value)} placeholder="es. Mamma, Papà, Marco..." /></div>
+            <div className="fg"><label className="fl">Emoji</label>
+              <div style={{display:"flex",flexWrap:"wrap",gap:6}}>{EMOJIS.map(e=><span key={e} style={{cursor:"pointer",fontSize:22,padding:4,borderRadius:6,background:newEmoji===e?"#E8F5E9":"transparent"}} onClick={()=>setNewEmoji(e)}>{e}</span>)}</div>
+            </div>
+            <div className="fg"><label className="fl">Colore</label>
+              <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>{COLORS.map(c=><div key={c} style={{width:28,height:28,borderRadius:"50%",background:c,cursor:"pointer",border:newColor===c?"3px solid #2d3748":"3px solid transparent"}} onClick={()=>setNewColor(c)} />)}</div>
+            </div>
+            <div style={{display:"flex",gap:8}}>
+              <button className="btn btn-p" style={{flex:1}} onClick={create} disabled={saving}>{saving?<><span className="spin"/>&nbsp;Salvo...</>:"Inizia"}</button>
+              <button className="btn btn-g" onClick={() => setCreating(false)}>Annulla</button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── PROFILE MANAGER ──────────────────────────────────────────────────────────
+function ProfileManager({ profiles, profile, onSave, onSelect }) {
+  const [creating, setCreating] = useState(false);
+  const [newName, setNewName] = useState(""); const [newEmoji, setNewEmoji] = useState("😊"); const [newColor, setNewColor] = useState(COLORS[0]);
+  const [saving, setSaving] = useState(false);
+
+  const create = async () => {
+    if (!newName.trim()) return; setSaving(true);
+    const p = { id: uid(), name: newName.trim(), emoji: newEmoji, color: newColor };
+    await onSave([...profiles, p]);
+    setCreating(false); setNewName(""); setSaving(false);
+  };
+  const remove = async (id) => { if (profiles.length <= 1) return; await onSave(profiles.filter(p => p.id !== id)); };
+
+  return (
+    <div>
+      <div className="card">
+        <div className="ct">👤 Profili famiglia <span style={{fontSize:11,color:"var(--muted)",fontWeight:400,marginLeft:4}}>— salvati su Google Sheets</span></div>
+        {profiles.map(p => (
+          <div key={p.id} className="li" style={{background:profile.id===p.id?"#E8F5E9":"white"}}>
+            <div style={{width:40,height:40,borderRadius:"50%",background:p.color,display:"flex",alignItems:"center",justifyContent:"center",fontSize:20}}>{p.emoji}</div>
+            <div style={{flex:1}}><div style={{fontWeight:600}}>{p.name}</div>
+              {profile.id===p.id && <span className="badge bg" style={{fontSize:10}}>Questo dispositivo</span>}
+            </div>
+            <button className="btn btn-sm btn-g" onClick={() => onSelect(p)}>Usa</button>
+            {profiles.length > 1 && profile.id !== p.id && <button className="btn btn-sm btn-d" onClick={() => remove(p.id)}>✕</button>}
+          </div>
+        ))}
+        {!creating && <button className="btn btn-g btn-fw" style={{marginTop:8}} onClick={() => setCreating(true)}>+ Aggiungi membro</button>}
+        {creating && (
+          <div style={{marginTop:16,padding:16,background:"#f8fafc",borderRadius:12}}>
+            <div className="fg"><label className="fl">Nome</label><input className="fi" value={newName} onChange={e=>setNewName(e.target.value)} /></div>
+            <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:12}}>{EMOJIS.slice(0,10).map(e=><span key={e} style={{cursor:"pointer",fontSize:22,padding:4,borderRadius:6,background:newEmoji===e?"#E8F5E9":"transparent"}} onClick={()=>setNewEmoji(e)}>{e}</span>)}</div>
+            <div style={{display:"flex",gap:6,marginBottom:12}}>{COLORS.map(c=><div key={c} style={{width:24,height:24,borderRadius:"50%",background:c,cursor:"pointer",border:newColor===c?"3px solid #2d3748":"3px solid transparent"}} onClick={()=>setNewColor(c)} />)}</div>
+            <div style={{display:"flex",gap:8}}><button className="btn btn-p btn-sm" onClick={create} disabled={saving}>{saving?"Salvo...":"Crea"}</button><button className="btn btn-g btn-sm" onClick={() => setCreating(false)}>Annulla</button></div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── useDB hook ───────────────────────────────────────────────────────────────
+function useDB(key, def = []) {
+  const [data, setData] = useState(def);
+  const [loading, setLoading] = useState(true);
+  useEffect(() => { (async () => { const v = await DB.get(key); if (v !== null) setData(v); setLoading(false); })(); }, [key]);
+  const save = async (val) => { setData(val); await DB.set(key, val); };
+  return [data, save, loading];
+}
+
+// ─── HOME ─────────────────────────────────────────────────────────────────────
+function HomeModule({ profile, setMod }) {
+  const [bollette] = useDB("bollette");
+  const [spesa] = useDB("spesa");
+  const [evShared] = useDB("events-shared");
+  const [tasks] = useDB(`tasks-${profile.id}`);
+  const [water, setWaterDB] = useDB(`water-${profile.id}-${today()}`);
+  const wc = Array.isArray(water) ? 0 : (water || 0);
+
+  const scadute = bollette.filter(b => !b.pagata && daysUntil(b.scadenza) <= 0);
+  const todayEvs = evShared.filter(e => e.date === today());
+  const openTasks = tasks.filter(t => !t.done);
+
+  return (
+    <div>
+      <div style={{marginBottom:24}}>
+        <h2 style={{fontFamily:"Nunito",fontWeight:800,fontSize:26}}>Ciao, {profile.emoji} {profile.name}! 👋</h2>
+        <p style={{color:"var(--muted)",fontSize:14,marginTop:4}}>Dati sincronizzati su Google Sheets ☁️</p>
+      </div>
+      {scadute.length > 0 && <div className="alert al-r">⚠️ {scadute.length} bolletta/e scaduta/e — <span style={{cursor:"pointer",textDecoration:"underline"}} onClick={() => setMod("bollette")}>vai a Bollette</span></div>}
+      <div className="g4" style={{marginBottom:20}}>
+        <div className="stat"><div className="stat-v" style={{color:"var(--primary)"}}>{spesa.filter(s=>!s.done).length}</div><div className="stat-l">🛒 Da comprare</div></div>
+        <div className="stat"><div className="stat-v" style={{color:"var(--accent)"}}>{openTasks.length}</div><div className="stat-l">✅ Task aperti</div></div>
+        <div className="stat"><div className="stat-v" style={{color:"var(--blue)"}}>{todayEvs.length}</div><div className="stat-l">📅 Oggi</div></div>
+        <div className="stat"><div className="stat-v" style={{color:"var(--red)"}}>{scadute.length}</div><div className="stat-l">📋 Scadute</div></div>
+      </div>
+      <div className="g2">
+        <div className="card">
+          <div className="ct">💧 Idratazione</div>
+          <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:8}}>
+            {Array.from({length:8},(_,i) => <div key={i} className={`wc${i<wc?" on":""}`} onClick={() => setWaterDB(i+1)}>{i<wc?"💧":""}</div>)}
+          </div>
+          <div style={{fontSize:13,color:"var(--muted)"}}>{wc}/8 bicchieri ({(wc*0.25).toFixed(2)}L)</div>
+        </div>
+        <div className="card">
+          <div className="ct">📅 Oggi</div>
+          {todayEvs.length===0 ? <p style={{color:"var(--muted)",fontSize:13}}>Nessun evento oggi</p> :
+            todayEvs.slice(0,3).map(e => <div key={e.id} style={{fontSize:13,padding:"4px 0",borderBottom:"1px solid var(--border)"}}><strong>{e.time}</strong> {e.title}</div>)
+          }
+          <button className="btn btn-g btn-sm btn-fw" style={{marginTop:10}} onClick={() => setMod("calendario")}>Calendario →</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── BOLLETTE ─────────────────────────────────────────────────────────────────
+function BolletteModule() {
+  const [items, save] = useDB("bollette");
+  const [filter, setFilter] = useState("tutte");
+  const [modal, setModal] = useState(false);
+  const [form, setForm] = useState({nome:"",importo:"",scadenza:"",categoria:"Luce",note:""});
+  const [saving, setSaving] = useState(false);
+
+  const add = async () => {
+    if (!form.nome||!form.importo||!form.scadenza) return;
+    setSaving(true);
+    await save([...items,{id:uid(),...form,importo:parseFloat(form.importo),pagata:false}]);
+    setForm({nome:"",importo:"",scadenza:"",categoria:"Luce",note:""}); setModal(false); setSaving(false);
+  };
+  const toggle = async (id) => await save(items.map(b => b.id===id?{...b,pagata:!b.pagata}:b));
+  const del = async (id) => await save(items.filter(b => b.id!==id));
+
+  const filtered = items.filter(b => {
+    if(filter==="pagate") return b.pagata;
+    if(filter==="da_pagare") return !b.pagata;
+    if(filter==="scadute") return !b.pagata && daysUntil(b.scadenza)<=0;
+    return true;
+  }).sort((a,b)=>a.scadenza>b.scadenza?1:-1);
+
+  const tot = items.filter(b=>!b.pagata).reduce((s,b)=>s+b.importo,0);
+  const ICONS = {Luce:"💡",Gas:"🔥",Acqua:"💧",Internet:"📶",Affitto:"🏠",Telefono:"📱",Altro:"📄"};
+
+  return (
+    <div>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16}}>
+        <div className="alert al-a" style={{flex:1,marginBottom:0,marginRight:16}}>💶 Da pagare: <strong>€{tot.toFixed(2)}</strong></div>
+        <button className="btn btn-p" onClick={() => setModal(true)}>+ Aggiungi</button>
+      </div>
+      <div className="tabs">
+        {[["tutte","Tutte"],["da_pagare","Da pagare"],["scadute","Scadute"],["pagate","Pagate"]].map(([v,l]) => (
+          <div key={v} className={`tab${filter===v?" active":""}`} onClick={() => setFilter(v)}>{l}</div>
+        ))}
+      </div>
+      {filtered.map(b => {
+        const du = daysUntil(b.scadenza);
+        return (
+          <div key={b.id} className="li" style={{opacity:b.pagata?.6:1}}>
+            <div style={{fontSize:24}}>{ICONS[b.categoria]||"📄"}</div>
+            <div style={{flex:1}}>
+              <div style={{fontWeight:600,fontSize:14}}>{b.nome}</div>
+              <div style={{fontSize:12,color:"var(--muted)"}}>{b.categoria} · {fmtDate(b.scadenza)}</div>
+              {b.note && <div style={{fontSize:12,color:"var(--subtle)"}}>{b.note}</div>}
+            </div>
+            <div style={{textAlign:"right"}}>
+              <div style={{fontWeight:700,fontSize:16,color:"var(--accent)"}}>€{b.importo.toFixed(2)}</div>
+              {!b.pagata && du!==null && <span className={`badge${du<=0?" br":du<=7?" ba":" bb"}`} style={{fontSize:10}}>{du<=0?"Scaduta":`${du}gg`}</span>}
+              {b.pagata && <span className="badge bg">Pagata</span>}
+            </div>
+            <button className="btn btn-sm" style={{background:b.pagata?"var(--bg)":"var(--pp)",color:b.pagata?"var(--muted)":"var(--primary)",border:"1px solid var(--border)"}} onClick={() => toggle(b.id)}>{b.pagata?"↩":"✓"}</button>
+            <button className="ib" onClick={() => del(b.id)}>🗑</button>
+          </div>
+        );
+      })}
+      {modal && (
+        <div className="mo" onClick={e=>e.target===e.currentTarget&&setModal(false)}>
+          <div className="mcard">
+            <div className="mh"><div className="mt">Nuova bolletta</div><button className="mc" onClick={() => setModal(false)}>✕</button></div>
+            <div className="fg"><label className="fl">Nome</label><input className="fi" value={form.nome} onChange={e=>setForm({...form,nome:e.target.value})} /></div>
+            <div className="fr">
+              <div className="fg"><label className="fl">Importo (€)</label><input className="fi" type="number" value={form.importo} onChange={e=>setForm({...form,importo:e.target.value})} /></div>
+              <div className="fg"><label className="fl">Scadenza</label><input className="fi" type="date" value={form.scadenza} onChange={e=>setForm({...form,scadenza:e.target.value})} /></div>
+            </div>
+            <div className="fg"><label className="fl">Categoria</label>
+              <select className="fsel" value={form.categoria} onChange={e=>setForm({...form,categoria:e.target.value})}>
+                {Object.keys(ICONS).map(c=><option key={c}>{c}</option>)}
+              </select>
+            </div>
+            <div className="fg"><label className="fl">Note</label><input className="fi" value={form.note} onChange={e=>setForm({...form,note:e.target.value})} /></div>
+            <button className="btn btn-p btn-fw" onClick={add} disabled={saving}>{saving?<><span className="spin"/>&nbsp;Salvo...</>:"Aggiungi"}</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── CONTO ────────────────────────────────────────────────────────────────────
+function ContoModule({ profile }) {
+  const [items, save] = useDB("conto");
+  const [modal, setModal] = useState(false);
+  const [form, setForm] = useState({tipo:"uscita",importo:"",descrizione:"",categoria:"Spesa",data:today()});
+  const [saving, setSaving] = useState(false);
+
+  const add = async () => {
+    if (!form.importo||!form.descrizione) return; setSaving(true);
+    await save([...items,{id:uid(),...form,importo:parseFloat(form.importo),autore:profile.name}]);
+    setForm({tipo:"uscita",importo:"",descrizione:"",categoria:"Spesa",data:today()}); setModal(false); setSaving(false);
+  };
+
+  const saldo = items.reduce((s,i)=>s+(i.tipo==="entrata"?i.importo:-i.importo),0);
+  const entrate = items.filter(i=>i.tipo==="entrata").reduce((s,i)=>s+i.importo,0);
+  const uscite = items.filter(i=>i.tipo==="uscita").reduce((s,i)=>s+i.importo,0);
+
+  return (
+    <div>
+      <div className="g3" style={{marginBottom:20}}>
+        <div className="stat"><div className="stat-v" style={{color:saldo>=0?"var(--primary)":"var(--red)"}}>€{Math.abs(saldo).toFixed(0)}</div><div className="stat-l">Saldo</div></div>
+        <div className="stat"><div className="stat-v" style={{color:"var(--primary)"}}>€{entrate.toFixed(0)}</div><div className="stat-l">📈 Entrate</div></div>
+        <div className="stat"><div className="stat-v" style={{color:"var(--accent)"}}>€{uscite.toFixed(0)}</div><div className="stat-l">📉 Uscite</div></div>
+      </div>
+      <div style={{display:"flex",justifyContent:"flex-end",marginBottom:16}}>
+        <button className="btn btn-p" onClick={() => setModal(true)}>+ Movimento</button>
+      </div>
+      {[...items].sort((a,b)=>b.data>a.data?1:-1).slice(0,30).map(i => (
+        <div key={i.id} className="li">
+          <span style={{fontSize:20}}>{i.tipo==="entrata"?"📈":"📉"}</span>
+          <div style={{flex:1}}>
+            <div style={{fontWeight:600,fontSize:14}}>{i.descrizione}</div>
+            <div style={{fontSize:12,color:"var(--muted)"}}>{i.categoria} · {fmtDate(i.data)} · {i.autore}</div>
+          </div>
+          <div style={{fontWeight:700,fontSize:16,color:i.tipo==="entrata"?"var(--primary)":"var(--red)"}}>
+            {i.tipo==="entrata"?"+":"-"}€{i.importo.toFixed(2)}
+          </div>
+          <button className="ib" onClick={() => save(items.filter(x=>x.id!==i.id))}>🗑</button>
+        </div>
+      ))}
+      {modal && (
+        <div className="mo" onClick={e=>e.target===e.currentTarget&&setModal(false)}>
+          <div className="mcard">
+            <div className="mh"><div className="mt">Nuovo movimento</div><button className="mc" onClick={() => setModal(false)}>✕</button></div>
+            <div className="tabs">
+              <div className={`tab${form.tipo==="entrata"?" active":""}`} onClick={() => setForm({...form,tipo:"entrata"})}>📈 Entrata</div>
+              <div className={`tab${form.tipo==="uscita"?" active":""}`} onClick={() => setForm({...form,tipo:"uscita"})}>📉 Uscita</div>
+            </div>
+            <div className="fr">
+              <div className="fg"><label className="fl">Importo (€)</label><input className="fi" type="number" value={form.importo} onChange={e=>setForm({...form,importo:e.target.value})} /></div>
+              <div className="fg"><label className="fl">Data</label><input className="fi" type="date" value={form.data} onChange={e=>setForm({...form,data:e.target.value})} /></div>
+            </div>
+            <div className="fg"><label className="fl">Descrizione</label><input className="fi" value={form.descrizione} onChange={e=>setForm({...form,descrizione:e.target.value})} /></div>
+            <div className="fg"><label className="fl">Categoria</label>
+              <select className="fsel" value={form.categoria} onChange={e=>setForm({...form,categoria:e.target.value})}>
+                {["Spesa","Casa","Stipendio","Trasporti","Salute","Scuola","Svago","Altro"].map(c=><option key={c}>{c}</option>)}
+              </select>
+            </div>
+            <button className="btn btn-p btn-fw" onClick={add} disabled={saving}>{saving?<><span className="spin"/>&nbsp;Salvo...</>:"Registra"}</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── CONTATTI ─────────────────────────────────────────────────────────────────
+function ContattiModule() {
+  const [items, save] = useDB("contatti");
+  const [q, setQ] = useState("");
+  const [modal, setModal] = useState(false);
+  const [form, setForm] = useState({nome:"",tel:"",email:"",categoria:"Famiglia",note:""});
+  const [saving, setSaving] = useState(false);
+
+  const add = async () => {
+    if (!form.nome) return; setSaving(true);
+    await save([...items,{id:uid(),...form}]);
+    setForm({nome:"",tel:"",email:"",categoria:"Famiglia",note:""}); setModal(false); setSaving(false);
+  };
+  const CATS = {Famiglia:"👨‍👩‍👧",Medico:"🏥",Scuola:"🎓",Lavoro:"💼",Emergenza:"🚨",Altro:"📇"};
+  const filtered = items.filter(c=>c.nome.toLowerCase().includes(q.toLowerCase()));
+
+  return (
+    <div>
+      <div style={{display:"flex",gap:12,marginBottom:16}}>
+        <input className="fi" style={{flex:1}} placeholder="🔍 Cerca..." value={q} onChange={e=>setQ(e.target.value)} />
+        <button className="btn btn-p" onClick={() => setModal(true)}>+ Aggiungi</button>
+      </div>
+      {[...new Set(filtered.map(c=>c.categoria))].map(g => (
+        <div key={g}>
+          <div style={{fontSize:13,fontWeight:700,color:"var(--muted)",marginBottom:8,marginTop:12}}>{CATS[g]||"📇"} {g}</div>
+          {filtered.filter(c=>c.categoria===g).map(c => (
+            <div key={c.id} className="li">
+              <div style={{width:40,height:40,borderRadius:"50%",background:"var(--pp)",display:"flex",alignItems:"center",justifyContent:"center",fontWeight:700,fontSize:15,color:"var(--primary)"}}>{c.nome.slice(0,2).toUpperCase()}</div>
+              <div style={{flex:1}}><div style={{fontWeight:600,fontSize:14}}>{c.nome}</div>{c.note&&<div style={{fontSize:12,color:"var(--muted)"}}>{c.note}</div>}</div>
+              {c.tel && <a href={`tel:${c.tel}`} className="btn btn-sm btn-g">📞 {c.tel}</a>}
+              {c.email && <a href={`mailto:${c.email}`} className="btn btn-sm btn-g">✉️</a>}
+              <button className="ib" onClick={() => save(items.filter(x=>x.id!==c.id))}>🗑</button>
+            </div>
+          ))}
+        </div>
+      ))}
+      {modal && (
+        <div className="mo" onClick={e=>e.target===e.currentTarget&&setModal(false)}>
+          <div className="mcard">
+            <div className="mh"><div className="mt">Nuovo contatto</div><button className="mc" onClick={() => setModal(false)}>✕</button></div>
+            <div className="fg"><label className="fl">Nome *</label><input className="fi" value={form.nome} onChange={e=>setForm({...form,nome:e.target.value})} /></div>
+            <div className="fr">
+              <div className="fg"><label className="fl">Telefono</label><input className="fi" type="tel" value={form.tel} onChange={e=>setForm({...form,tel:e.target.value})} /></div>
+              <div className="fg"><label className="fl">Email</label><input className="fi" type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} /></div>
+            </div>
+            <div className="fg"><label className="fl">Categoria</label>
+              <select className="fsel" value={form.categoria} onChange={e=>setForm({...form,categoria:e.target.value})}>{Object.keys(CATS).map(c=><option key={c}>{c}</option>)}</select>
+            </div>
+            <div className="fg"><label className="fl">Note</label><input className="fi" value={form.note} onChange={e=>setForm({...form,note:e.target.value})} /></div>
+            <button className="btn btn-p btn-fw" onClick={add} disabled={saving}>{saving?<><span className="spin"/>&nbsp;Salvo...</>:"Salva"}</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── SPESA ────────────────────────────────────────────────────────────────────
+function SpesaModule({ profile }) {
+  const [items, save] = useDB("spesa");
+  const [input, setInput] = useState(""); const [cat, setCat] = useState("Generi alimentari");
+  const CATS = ["Frutta & Verdura","Carne & Pesce","Latticini","Pane & Cereali","Generi alimentari","Pulizia","Igiene","Altro"];
+
+  const add = async () => {
+    if (!input.trim()) return;
+    await save([...items,{id:uid(),nome:input.trim(),cat,done:false,autore:profile.name}]);
+    setInput("");
+  };
+
+  return (
+    <div>
+      <div style={{display:"flex",gap:8,marginBottom:12}}>
+        <input className="fi" style={{flex:1}} value={input} onChange={e=>setInput(e.target.value)} onKeyPress={e=>e.key==="Enter"&&add()} placeholder="Aggiungi prodotto..." />
+        <select className="fsel" style={{width:180}} value={cat} onChange={e=>setCat(e.target.value)}>{CATS.map(c=><option key={c}>{c}</option>)}</select>
+        <button className="btn btn-p" onClick={add}>+</button>
+      </div>
+      {items.filter(i=>i.done).length>0 && <button className="btn btn-g btn-sm" style={{marginBottom:12}} onClick={() => save(items.filter(i=>!i.done))}>🗑 Rimuovi presi</button>}
+      {[...new Set(items.map(i=>i.cat))].map(g => (
+        <div key={g}>
+          <div style={{fontSize:12,fontWeight:700,color:"var(--muted)",textTransform:"uppercase",letterSpacing:"0.5px",marginBottom:6,marginTop:12}}>{g}</div>
+          {items.filter(i=>i.cat===g).map(i => (
+            <div key={i.id} className="li" style={{opacity:i.done?.6:1,cursor:"pointer"}} onClick={() => save(items.map(x=>x.id===i.id?{...x,done:!x.done}:x))}>
+              <span style={{fontSize:18}}>{i.done?"✅":"⬜"}</span>
+              <span style={{flex:1,fontSize:14,textDecoration:i.done?"line-through":"none"}}>{i.nome}</span>
+              <span style={{fontSize:11,color:"var(--subtle)"}}>{i.autore}</span>
+              <button className="ib" onClick={e=>{e.stopPropagation();save(items.filter(x=>x.id!==i.id));}}>🗑</button>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ─── MENÙ ─────────────────────────────────────────────────────────────────────
+function MenuModule() {
+  const [menu, saveMenu] = useDB("menu", {});
+  const [weekOffset, setWeekOffset] = useState(0);
+  const [modal, setModal] = useState(null);
+  const [form, setForm] = useState({piatto:"",ingredienti:""});
+  const [msg, setMsg] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const getDays = () => {
+    const d = new Date(); d.setDate(d.getDate()-d.getDay()+1+weekOffset*7);
+    return Array.from({length:7},(_,i) => { const dd=new Date(d); dd.setDate(dd.getDate()+i); return { label:DAYS[i], ds:`${dd.getFullYear()}-${String(dd.getMonth()+1).padStart(2,'0')}-${String(dd.getDate()).padStart(2,'0')}` }; });
+  };
+  const days = getDays();
+  const getMeals = (ds) => menu[ds]?.meals || DEFAULT_MEALS.map(n=>({name:n,piatti:[]}));
+  const setMeals = async (ds, meals) => { await saveMenu({...menu,[ds]:{meals}}); };
+
+  const addDish = async () => {
+    if (!modal||!form.piatto) return; setSaving(true);
+    const meals = getMeals(modal.day);
+    const ingrs = form.ingredienti.split(",").map(s=>s.trim()).filter(Boolean);
+    await setMeals(modal.day, meals.map((m,i)=>m.name===modal.meal?{...m,piatti:[...m.piatti,{id:uid(),nome:form.piatto,ingredienti:ingrs}]}:m));
+    setForm({piatto:"",ingredienti:""}); setModal(null); setSaving(false);
+  };
+
+  const generaSpesa = async () => {
+    const spesa = await DB.get("spesa") || [];
+    const dispensa = await DB.get("dispensa") || [];
+    const all = days.flatMap(d=>getMeals(d.ds).flatMap(m=>m.piatti.flatMap(p=>p.ingredienti)));
+    const nuovi = [...new Set(all)].filter(i=>!dispensa.some(d=>d.nome.toLowerCase()===i.toLowerCase()));
+    await DB.set("spesa",[...spesa,...nuovi.map(n=>({id:uid(),nome:n,cat:"Generi alimentari",done:false,autore:"Menù"}))]);
+    setMsg(`✅ ${nuovi.length} prodotti aggiunti!`); setTimeout(()=>setMsg(""),3000);
+  };
+
+  return (
+    <div>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16,flexWrap:"wrap",gap:10}}>
+        <div style={{display:"flex",alignItems:"center",gap:12}}>
+          <button className="btn btn-g btn-sm" onClick={()=>setWeekOffset(weekOffset-1)}>← Prec.</button>
+          <span style={{fontWeight:700,fontSize:14}}>{days[0].ds.slice(8)} – {days[6].ds.slice(8)} {MONTHS[new Date(days[0].ds).getMonth()]}</span>
+          <button className="btn btn-g btn-sm" onClick={()=>setWeekOffset(weekOffset+1)}>Succ. →</button>
+        </div>
+        <div style={{display:"flex",gap:8,alignItems:"center"}}>
+          {msg && <span style={{fontSize:13,color:"var(--primary)"}}>{msg}</span>}
+          <button className="btn btn-p btn-sm" onClick={generaSpesa}>🛒 Genera Lista Spesa</button>
+        </div>
+      </div>
+      <div style={{overflowX:"auto"}}>
+        <div style={{display:"grid",gridTemplateColumns:`repeat(7,minmax(130px,1fr))`,gap:8,minWidth:800}}>
+          {days.map(d => {
+            const meals = getMeals(d.ds); const isToday = d.ds===today();
+            return (
+              <div key={d.ds} style={{background:isToday?"var(--pp)":"var(--card)",borderRadius:12,border:`1.5px solid ${isToday?"var(--primary)":"var(--border)"}`,padding:10}}>
+                <div style={{display:"flex",justifyContent:"space-between",marginBottom:8}}>
+                  <div style={{fontFamily:"Nunito",fontWeight:700,fontSize:13,color:isToday?"var(--primary)":"var(--text)"}}>{d.label} {d.ds.slice(8)}</div>
+                  <button style={{background:"none",border:"none",cursor:"pointer",fontSize:16,color:"var(--primary)"}} onClick={async()=>{const n=prompt("Nome pasto:");if(n)await setMeals(d.ds,[...meals,{name:n,piatti:[]}]);}}>+</button>
+                </div>
+                {meals.map(m => (
+                  <div key={m.name} style={{marginBottom:8,background:"white",borderRadius:8,padding:8,border:"1px solid var(--border)"}}>
+                    <div style={{display:"flex",justifyContent:"space-between",marginBottom:4}}>
+                      <span style={{fontSize:11,fontWeight:700,color:"var(--muted)"}}>{MEAL_EMOJIS[m.name]||"🍽️"} {m.name}</span>
+                      {meals.length>1&&<button style={{background:"none",border:"none",cursor:"pointer",fontSize:11,color:"var(--subtle)"}} onClick={()=>setMeals(d.ds,meals.filter(x=>x.name!==m.name))}>✕</button>}
+                    </div>
+                    {m.piatti.map(p => <div key={p.id} style={{display:"flex",justifyContent:"space-between",fontSize:11,padding:"2px 4px",borderRadius:4,background:"var(--bg)",marginBottom:2}}><span>{p.nome}</span><button style={{background:"none",border:"none",cursor:"pointer",color:"var(--subtle)",fontSize:11}} onClick={()=>setMeals(d.ds,meals.map(x=>x.name===m.name?{...x,piatti:x.piatti.filter(pp=>pp.id!==p.id)}:x))}>✕</button></div>)}
+                    <button style={{width:"100%",marginTop:4,padding:3,background:"none",border:"1px dashed var(--border)",borderRadius:6,cursor:"pointer",fontSize:11,color:"var(--muted)"}} onClick={()=>setModal({day:d.ds,meal:m.name})}>+ piatto</button>
+                  </div>
+                ))}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      {modal && (
+        <div className="mo" onClick={e=>e.target===e.currentTarget&&setModal(null)}>
+          <div className="mcard">
+            <div className="mh"><div className="mt">Aggiungi piatto</div><button className="mc" onClick={()=>setModal(null)}>✕</button></div>
+            <div className="fg"><label className="fl">Nome piatto</label><input className="fi" value={form.piatto} onChange={e=>setForm({...form,piatto:e.target.value})} placeholder="es. Pasta al pomodoro" /></div>
+            <div className="fg"><label className="fl">Ingredienti (virgola)</label><input className="fi" value={form.ingredienti} onChange={e=>setForm({...form,ingredienti:e.target.value})} placeholder="pasta, pomodoro, basilico" /></div>
+            <button className="btn btn-p btn-fw" onClick={addDish} disabled={saving}>{saving?<><span className="spin"/>&nbsp;Salvo...</>:"Aggiungi"}</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── DISPENSA ─────────────────────────────────────────────────────────────────
+function DispensaModule() {
+  const [items, save] = useDB("dispensa");
+  const [modal, setModal] = useState(false);
+  const [form, setForm] = useState({nome:"",quantita:"",unita:"pz",scadenza:"",scorta_min:"",categoria:"Dispensa"});
+  const [saving, setSaving] = useState(false);
+
+  const add = async () => {
+    if (!form.nome) return; setSaving(true);
+    await save([...items,{id:uid(),...form,quantita:parseFloat(form.quantita)||0,scorta_min:parseFloat(form.scorta_min)||0}]);
+    setForm({nome:"",quantita:"",unita:"pz",scadenza:"",scorta_min:"",categoria:"Dispensa"}); setModal(false); setSaving(false);
+  };
+
+  const scaduti=items.filter(i=>i.scadenza&&daysUntil(i.scadenza)<=0);
+  const inScad=items.filter(i=>i.scadenza&&daysUntil(i.scadenza)>0&&daysUntil(i.scadenza)<=3);
+  const sottoScorta=items.filter(i=>i.scorta_min>0&&i.quantita<=i.scorta_min);
+
+  return (
+    <div>
+      {scaduti.length>0&&<div className="alert al-r">🚨 Scaduti: {scaduti.map(i=>i.nome).join(", ")}</div>}
+      {inScad.length>0&&<div className="alert al-a">⏰ In scadenza 3gg: {inScad.map(i=>i.nome).join(", ")}</div>}
+      {sottoScorta.length>0&&<div className="alert al-a">📉 Sotto scorta: {sottoScorta.map(i=>i.nome).join(", ")}</div>}
+      <div style={{display:"flex",justifyContent:"flex-end",marginBottom:16}}>
+        <button className="btn btn-p" onClick={()=>setModal(true)}>+ Prodotto</button>
+      </div>
+      {[...new Set(items.map(i=>i.categoria))].map(g => (
+        <div key={g}>
+          <div style={{fontSize:12,fontWeight:700,color:"var(--muted)",marginBottom:8,marginTop:12,textTransform:"uppercase",letterSpacing:"0.5px"}}>{g}</div>
+          {items.filter(i=>i.categoria===g).map(i => {
+            const du=daysUntil(i.scadenza); const al=i.scadenza&&du!==null&&du<=3; const low=i.scorta_min>0&&i.quantita<=i.scorta_min;
+            return (
+              <div key={i.id} className="li" style={{background:al||low?"#FFF8E1":"white"}}>
+                <div style={{flex:1}}>
+                  <div style={{fontWeight:600,fontSize:14}}>{i.nome}</div>
+                  <div style={{fontSize:12,color:"var(--muted)"}}>{i.scadenza&&`Scad. ${fmtDate(i.scadenza)} ${al?"⚠️":""} · `}Min: {i.scorta_min}{i.unita}</div>
+                </div>
+                <div style={{display:"flex",alignItems:"center",gap:6}}>
+                  <button className="ib" onClick={()=>save(items.map(x=>x.id===i.id?{...x,quantita:Math.max(0,x.quantita-1)}:x))}>−</button>
+                  <span style={{fontFamily:"Nunito",fontWeight:700,fontSize:16,minWidth:50,textAlign:"center",color:low?"var(--red)":"var(--text)"}}>{i.quantita}{i.unita}</span>
+                  <button className="ib" onClick={()=>save(items.map(x=>x.id===i.id?{...x,quantita:x.quantita+1}:x))}>+</button>
+                </div>
+                <button className="btn btn-sm btn-g" onClick={async()=>{const sp=await DB.get("spesa")||[];await DB.set("spesa",[...sp,{id:uid(),nome:i.nome,cat:"Generi alimentari",done:false,autore:"Dispensa"}]);alert(`"${i.nome}" aggiunto alla spesa!`);}}>🛒</button>
+                <button className="ib" onClick={()=>save(items.filter(x=>x.id!==i.id))}>🗑</button>
+              </div>
+            );
+          })}
+        </div>
+      ))}
+      {modal && (
+        <div className="mo" onClick={e=>e.target===e.currentTarget&&setModal(false)}>
+          <div className="mcard">
+            <div className="mh"><div className="mt">Nuovo prodotto</div><button className="mc" onClick={()=>setModal(false)}>✕</button></div>
+            <div className="fg"><label className="fl">Nome *</label><input className="fi" value={form.nome} onChange={e=>setForm({...form,nome:e.target.value})} /></div>
+            <div className="fr">
+              <div className="fg"><label className="fl">Quantità</label><input className="fi" type="number" value={form.quantita} onChange={e=>setForm({...form,quantita:e.target.value})} /></div>
+              <div className="fg"><label className="fl">Unità</label><select className="fsel" value={form.unita} onChange={e=>setForm({...form,unita:e.target.value})}>{["pz","kg","g","L","ml","conf"].map(u=><option key={u}>{u}</option>)}</select></div>
+            </div>
+            <div className="fr">
+              <div className="fg"><label className="fl">Scadenza</label><input className="fi" type="date" value={form.scadenza} onChange={e=>setForm({...form,scadenza:e.target.value})} /></div>
+              <div className="fg"><label className="fl">Scorta min.</label><input className="fi" type="number" value={form.scorta_min} onChange={e=>setForm({...form,scorta_min:e.target.value})} /></div>
+            </div>
+            <div className="fg"><label className="fl">Categoria</label>
+              <select className="fsel" value={form.categoria} onChange={e=>setForm({...form,categoria:e.target.value})}>
+                {["Dispensa","Frigo","Freezer","Frutta & Verdura","Pulizia","Igiene","Altro"].map(c=><option key={c}>{c}</option>)}
+              </select>
+            </div>
+            <button className="btn btn-p btn-fw" onClick={add} disabled={saving}>{saving?<><span className="spin"/>&nbsp;Salvo...</>:"Aggiungi"}</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── NUTRI ────────────────────────────────────────────────────────────────────
+function NutriModule({ profile }) {
+  const [tab, setTab] = useState("piano");
+  const [goal, setGoal] = useState("dimagrire");
+  const [form, setForm] = useState({age:30,weight:70,height:170,sex:"Femmina",activity:"Moderato",meals:5,prefs:""});
+  const [plan, setPlan] = useState(null); const [planLoading, setPlanLoading] = useState(false);
+  const [foodInput, setFoodInput] = useState(""); const [nutriResult, setNutriResult] = useState(null); const [nutriLoading, setNutriLoading] = useState(false);
+  const [recipeQuery, setRecipeQuery] = useState(""); const [recipeResult, setRecipeResult] = useState(""); const [recipeLoading, setRecipeLoading] = useState(false);
+  const [ingredients, setIngredients] = useState([]); const [ingrInput, setIngrInput] = useState(""); const [ingrResult, setIngrResult] = useState(""); const [ingrLoading, setIngrLoading] = useState(false);
+
+  const callAI = async (prompt, max=800) => {
+    const r = await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:max,messages:[{role:"user",content:prompt}]})});
+    const d = await r.json(); return d.content[0].text;
+  };
+
+  const genPlan = async () => {
+    setPlanLoading(true); setPlan(null);
+    try {
+      const t = await callAI(`Nutrizionista. Piano giornaliero in italiano: obiettivo=${goal}, età=${form.age}, sesso=${form.sex}, peso=${form.weight}kg, altezza=${form.height}cm, attività=${form.activity}, ${form.meals} pasti${form.prefs?`, preferenze: ${form.prefs}`:""}.
+Rispondi SOLO JSON: {"tdee":2000,"kcal_target":1700,"macros":{"prot_g":130,"carb_g":180,"fat_g":55,"fiber_g":25},"pasti":[{"orario":"07:30","tipo":"Colazione","nome":"Nome","descrizione":"alimenti e grammature","kcal":400,"prot":20,"carb":50,"fat":12,"fiber":6}]}`);
+      setPlan(JSON.parse(t.replace(/```json|```/g,"").trim()));
+    } catch { setPlan({tdee:2100,kcal_target:1700,macros:{prot_g:130,carb_g:175,fat_g:52,fiber_g:28},pasti:[{orario:"07:30",tipo:"Colazione",nome:"Porridge proteico",descrizione:"80g avena, 200ml latte, 1 banana",kcal:420,prot:22,carb:58,fat:11,fiber:7},{orario:"13:00",tipo:"Pranzo",nome:"Bowl quinoa e pollo",descrizione:"120g pollo, 80g quinoa, 200g verdure",kcal:490,prot:42,carb:44,fat:14,fiber:8},{orario:"20:00",tipo:"Cena",nome:"Salmone e verdure",descrizione:"180g salmone, 300g broccoli",kcal:450,prot:40,carb:35,fat:16,fiber:9}]}); }
+    setPlanLoading(false);
+  };
+
+  const analyzeFood = async (food) => {
+    setNutriLoading(true); setNutriResult(null);
+    try { const t = await callAI(`Valori nutrizionali per: "${food}". SOLO JSON: {"nome":"nome","porzione":"200g","kcal":300,"prot":15,"carb":40,"fat":8,"fiber":5,"zuccheri":10,"sale":0.2}`,300); setNutriResult(JSON.parse(t.replace(/```json|```/g,"").trim())); }
+    catch { setNutriResult({nome:food,porzione:"100g",kcal:200,prot:10,carb:25,fat:5,fiber:3,zuccheri:8,sale:0.1}); }
+    setNutriLoading(false);
+  };
+
+  const GOALS = [{id:"dimagrire",icon:"🔥",label:"Dimagrire"},{id:"massa",icon:"💪",label:"Massa"},{id:"mantenimento",icon:"⚖️",label:"Mantenimento"},{id:"definizione",icon:"✨",label:"Definizione"},{id:"salute",icon:"🌿",label:"Salute"},{id:"energia",icon:"⚡",label:"Energia"}];
+
+  return (
+    <div>
+      <div className="tabs">
+        {[["piano","🎯 Piano AI"],["scanner","📷 Scanner"],["ricette","👨‍🍳 Ricette"],["ingredienti","🧺 Dal frigo"]].map(([v,l])=>(
+          <div key={v} className={`tab${tab===v?" active":""}`} onClick={()=>setTab(v)}>{l}</div>
+        ))}
+      </div>
+      {tab==="piano" && (
+        <div>
+          <div className="card">
+            <div className="ct">🎯 Obiettivo</div>
+            <div className="g3">{GOALS.map(g=><div key={g.id} className={`gc${goal===g.id?" sel":""}`} onClick={()=>setGoal(g.id)}><span className="gc-i">{g.icon}</span>{g.label}</div>)}</div>
+          </div>
+          <div className="card">
+            <div className="ct">👤 Dati</div>
+            <div className="fr"><div className="fg"><label className="fl">Età</label><input className="fi" type="number" value={form.age} onChange={e=>setForm({...form,age:e.target.value})} /></div><div className="fg"><label className="fl">Sesso</label><select className="fsel" value={form.sex} onChange={e=>setForm({...form,sex:e.target.value})}><option>Maschio</option><option>Femmina</option></select></div></div>
+            <div className="fr"><div className="fg"><label className="fl">Peso (kg)</label><input className="fi" type="number" value={form.weight} onChange={e=>setForm({...form,weight:e.target.value})} /></div><div className="fg"><label className="fl">Altezza (cm)</label><input className="fi" type="number" value={form.height} onChange={e=>setForm({...form,height:e.target.value})} /></div></div>
+            <div className="fr"><div className="fg"><label className="fl">Attività</label><select className="fsel" value={form.activity} onChange={e=>setForm({...form,activity:e.target.value})}>{["Sedentario","Moderato","Attivo","Molto attivo"].map(a=><option key={a}>{a}</option>)}</select></div><div className="fg"><label className="fl">Pasti</label><select className="fsel" value={form.meals} onChange={e=>setForm({...form,meals:e.target.value})}>{[3,5,6].map(n=><option key={n} value={n}>{n}</option>)}</select></div></div>
+            <div className="fg"><label className="fl">Preferenze</label><input className="fi" value={form.prefs} onChange={e=>setForm({...form,prefs:e.target.value})} placeholder="vegetariano, no lattosio..." /></div>
+            <button className="btn btn-p btn-fw" onClick={genPlan} disabled={planLoading}>{planLoading?<><span className="spin"/>&nbsp;Generazione...</>:"✨ Genera piano"}</button>
+          </div>
+          {plan && (
+            <div className="card" style={{border:"1.5px solid var(--primary)"}}>
+              <div className="g4" style={{marginBottom:16}}>
+                <div className="stat"><div className="stat-v" style={{color:"var(--amber)",fontSize:20}}>{plan.tdee}</div><div className="stat-l">TDEE kcal</div></div>
+                <div className="stat"><div className="stat-v" style={{color:"var(--primary)",fontSize:20}}>{plan.kcal_target}</div><div className="stat-l">Obiettivo</div></div>
+                <div className="stat"><div className="stat-v" style={{color:"var(--teal)",fontSize:20}}>{plan.macros.prot_g}g</div><div className="stat-l">Proteine</div></div>
+                <div className="stat"><div className="stat-v" style={{color:"var(--blue)",fontSize:20}}>{plan.macros.carb_g}g</div><div className="stat-l">Carboidrati</div></div>
+              </div>
+              {plan.pasti.map((p,i)=>(
+                <div key={i} className="li">
+                  <div style={{textAlign:"center",minWidth:60,background:"var(--pp)",borderRadius:8,padding:"6px 4px"}}>
+                    <div style={{fontFamily:"Nunito",fontWeight:700,fontSize:13,color:"var(--primary)"}}>{p.orario}</div>
+                    <div style={{fontSize:10,color:"var(--muted)"}}>{p.tipo}</div>
+                  </div>
+                  <div style={{flex:1}}>
+                    <div style={{fontWeight:600,fontSize:14,marginBottom:2}}>{p.nome}</div>
+                    <div style={{fontSize:12,color:"var(--muted)",marginBottom:6}}>{p.descrizione}</div>
+                    <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
+                      <span className="badge ba">{p.kcal} kcal</span>
+                      <span className="badge bt">{p.prot}g prot</span>
+                      <span className="badge bb">{p.carb}g carb</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+      {tab==="scanner" && (
+        <div className="card">
+          <div className="fg"><label className="fl">Nome alimento</label><input className="fi" value={foodInput} onChange={e=>setFoodInput(e.target.value)} placeholder="es. petto di pollo 150g..." /></div>
+          <button className="btn btn-p btn-fw" onClick={()=>analyzeFood(foodInput||"petto di pollo 150g")} disabled={nutriLoading}>{nutriLoading?<><span className="spin"/>&nbsp;Analisi...</>:"🔍 Calcola valori"}</button>
+          {nutriResult && (
+            <div style={{marginTop:16,padding:16,background:"var(--pp)",borderRadius:12}}>
+              <div style={{display:"flex",justifyContent:"space-between",marginBottom:12}}>
+                <div><div style={{fontFamily:"Nunito",fontWeight:700,fontSize:16}}>{nutriResult.nome}</div><div style={{fontSize:12,color:"var(--muted)"}}>{nutriResult.porzione}</div></div>
+                <div style={{fontFamily:"Nunito",fontWeight:800,fontSize:28,color:"var(--amber)"}}>{nutriResult.kcal} <span style={{fontSize:13,fontWeight:400,color:"var(--muted)"}}>kcal</span></div>
+              </div>
+              {[["Proteine",nutriResult.prot,"g",100,"#14B8A6"],["Carboidrati",nutriResult.carb,"g",100,"#4A90D9"],["Grassi",nutriResult.fat,"g",50,"#FF7043"],["Fibre",nutriResult.fiber,"g",30,"#4A7C59"]].map(([n,v,u,max,c])=>(
+                <div key={n} style={{marginBottom:8}}>
+                  <div style={{display:"flex",justifyContent:"space-between",fontSize:12,color:"var(--muted)",marginBottom:2}}><span>{n}</span><span style={{fontWeight:600}}>{v}{u}</span></div>
+                  <div className="mbar"><div className="mfill" style={{width:`${Math.min(v/max*100,100)}%`,background:c}}/></div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+      {tab==="ricette" && (
+        <div>
+          <div className="card">
+            <div style={{display:"flex",gap:8}}>
+              <input className="fi" style={{flex:1}} value={recipeQuery} onChange={e=>setRecipeQuery(e.target.value)} onKeyPress={e=>e.key==="Enter"&&(async()=>{setRecipeLoading(true);try{setRecipeResult(await callAI(`Chef nutrizionista. 3 ricette per: "${recipeQuery}". Italiano, con kcal.`,600));}catch{setRecipeResult("Errore.");}setRecipeLoading(false);})()} placeholder="es. insalata proteica, pasta integrale..." />
+              <button className="btn btn-p" onClick={async()=>{setRecipeLoading(true);try{setRecipeResult(await callAI(`Chef. 3 ricette per: "${recipeQuery||"ricette sane"}". Italiano, con kcal.`,600));}catch{setRecipeResult("Errore.");}setRecipeLoading(false);}} disabled={recipeLoading}>{recipeLoading?<span className="spin"/>:"🔍"}</button>
+            </div>
+          </div>
+          {recipeResult && <div className="card" style={{border:"1.5px solid var(--primary)"}}><div style={{fontSize:11,fontWeight:700,color:"var(--primary)",marginBottom:10}}>✨ SUGGERIMENTI AI</div><div style={{fontSize:14,lineHeight:1.7,whiteSpace:"pre-wrap"}}>{recipeResult}</div></div>}
+        </div>
+      )}
+      {tab==="ingredienti" && (
+        <div>
+          <div className="card">
+            <div style={{display:"flex",gap:8,marginBottom:12}}>
+              <input className="fi" style={{flex:1}} value={ingrInput} onChange={e=>setIngrInput(e.target.value)} onKeyPress={e=>{if(e.key==="Enter"&&ingrInput.trim()){setIngredients([...ingredients,ingrInput.trim()]);setIngrInput("");}}} placeholder="Aggiungi ingrediente..." />
+              <button className="btn btn-p" onClick={()=>{if(ingrInput.trim()){setIngredients([...ingredients,ingrInput.trim()]);setIngrInput("");}}}">+</button>
+            </div>
+            <button className="btn btn-g btn-sm" style={{marginBottom:12}} onClick={async()=>{const d=await DB.get("dispensa")||[];setIngredients([...new Set([...ingredients,...d.map(i=>i.nome)])]);}} >📦 Importa dalla Dispensa</button>
+            <div style={{display:"flex",flexWrap:"wrap",gap:6,marginBottom:16,minHeight:32}}>
+              {ingredients.map((ing,i)=><span key={i} style={{display:"flex",alignItems:"center",gap:4,padding:"4px 10px",borderRadius:20,background:"var(--tp)",color:"var(--teal)",fontSize:13}}>{ing}<span style={{cursor:"pointer",opacity:.7}} onClick={()=>setIngredients(ingredients.filter((_,j)=>j!==i))}>✕</span></span>)}
+            </div>
+            <button className="btn btn-p btn-fw" onClick={async()=>{setIngrLoading(true);try{setIngrResult(await callAI(`Chef. 3 ricette con: ${ingredients.join(", ")}. Italiano, pratiche.`,600));}catch{setIngrResult("Errore.");}setIngrLoading(false);}} disabled={ingrLoading||!ingredients.length}>
+              {ingrLoading?<><span className="spin"/>&nbsp;Cerco...</>:"✨ Proponi ricette"}
+            </button>
+          </div>
+          {ingrResult && <div className="card" style={{border:"1.5px solid var(--primary)"}}><div style={{fontSize:11,fontWeight:700,color:"var(--primary)",marginBottom:10}}>✨ RICETTE CON I TUOI INGREDIENTI</div><div style={{fontSize:14,lineHeight:1.7,whiteSpace:"pre-wrap"}}>{ingrResult}</div></div>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── CALENDARIO ───────────────────────────────────────────────────────────────
+function CalendarioModule({ profile }) {
+  const [calTab, setCalTab] = useState("shared");
+  const [year, setYear] = useState(new Date().getFullYear());
+  const [month, setMonth] = useState(new Date().getMonth());
+  const [selDay, setSelDay] = useState(today());
+  const [sharedEvs, saveShared] = useDB("events-shared");
+  const [privateEvs, savePrivate] = useDB(`events-private-${profile.id}`);
+  const [modal, setModal] = useState(false);
+  const [form, setForm] = useState({title:"",time:"",tipo:"Appuntamento",note:""});
+  const [saving, setSaving] = useState(false);
+
+  const events = calTab==="shared" ? sharedEvs : privateEvs;
+  const saveEvents = calTab==="shared" ? saveShared : savePrivate;
+
+  const addEvent = async () => {
+    if (!form.title) return; setSaving(true);
+    await saveEvents([...events,{id:uid(),date:selDay,...form,autore:profile.name}]);
+    setForm({title:"",time:"",tipo:"Appuntamento",note:""}); setModal(false); setSaving(false);
+  };
+
+  const firstDay = new Date(year,month,1).getDay();
+  const daysInM = new Date(year,month+1,0).getDate();
+  const off = firstDay===0?6:firstDay-1;
+  const prev = new Date(year,month,0).getDate();
+  const cells = [];
+  for(let i=off-1;i>=0;i--) cells.push({d:prev-i,cur:false});
+  for(let i=1;i<=daysInM;i++) cells.push({d:i,cur:true});
+  while(cells.length%7!==0) cells.push({d:cells.length-daysInM-off+1,cur:false});
+
+  const toDs = (d) => `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  const allEvs = [...sharedEvs,...privateEvs];
+  const dayEvs = events.filter(e=>e.date===selDay);
+  const TC = {Appuntamento:"var(--blue)",Medico:"var(--red)",Scuola:"var(--primary)",Compleanno:"var(--purple)",Altro:"var(--amber)"};
+
+  return (
+    <div>
+      <div className="tabs">
+        <div className={`tab${calTab==="shared"?" active":""}`} onClick={()=>setCalTab("shared")}>🌍 Famiglia</div>
+        <div className={`tab${calTab==="private"?" active":""}`} onClick={()=>setCalTab("private")}>🔒 Mio</div>
+      </div>
+      <div className="card">
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16}}>
+          <button className="ib" onClick={()=>{if(month===0){setMonth(11);setYear(year-1);}else setMonth(month-1);}}>←</button>
+          <span style={{fontFamily:"Nunito",fontWeight:700,fontSize:16}}>{MONTHS[month]} {year}</span>
+          <button className="ib" onClick={()=>{if(month===11){setMonth(0);setYear(year+1);}else setMonth(month+1);}}>→</button>
+        </div>
+        <div className="cal-g">
+          {DAYS.map(d=><div key={d} className="cal-hd">{d}</div>)}
+          {cells.map((c,i)=>{
+            const ds = toDs(c.d); const evs = c.cur?allEvs.filter(e=>e.date===ds):[];
+            const isT = ds===today(); const isSel = ds===selDay;
+            return <div key={i} className={`cal-d${!c.cur?" om":""}${isT?" today":""}${isSel&&!isT?" sel":""}`} onClick={()=>c.cur&&setSelDay(ds)}>
+              <div className="dn">{c.d}</div>
+              {evs.length>0&&<div className="dots">{evs.slice(0,3).map((e,j)=><div key={j} className="dot" style={{background:TC[e.tipo]||"var(--primary)"}}/>)}</div>}
+            </div>;
+          })}
+        </div>
+      </div>
+      <div className="card">
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}>
+          <div className="ct" style={{marginBottom:0}}>{fmtDate(selDay)}</div>
+          <button className="btn btn-p btn-sm" onClick={()=>setModal(true)}>+ Evento</button>
+        </div>
+        {dayEvs.length===0 ? <p style={{color:"var(--muted)",fontSize:13}}>Nessun evento</p> :
+          dayEvs.map(e=>(
+            <div key={e.id} className="li">
+              <div style={{width:4,alignSelf:"stretch",borderRadius:2,background:TC[e.tipo]||"var(--primary)"}}/>
+              <div style={{flex:1}}>
+                <div style={{fontWeight:600,fontSize:14}}>{e.time&&<span style={{color:"var(--muted)",marginRight:6}}>{e.time}</span>}{e.title}</div>
+                {e.note&&<div style={{fontSize:12,color:"var(--muted)"}}>{e.note}</div>}
+                <div style={{fontSize:11,color:"var(--subtle)"}}>da {e.autore}</div>
+              </div>
+              <span className="badge" style={{background:TC[e.tipo]+"22",color:TC[e.tipo]}}>{e.tipo}</span>
+              <button className="ib" onClick={()=>saveEvents(events.filter(x=>x.id!==e.id))}>🗑</button>
+            </div>
+          ))
+        }
+      </div>
+      {modal && (
+        <div className="mo" onClick={e=>e.target===e.currentTarget&&setModal(false)}>
+          <div className="mcard">
+            <div className="mh"><div className="mt">Evento {calTab==="private"?"🔒":"🌍"}</div><button className="mc" onClick={()=>setModal(false)}>✕</button></div>
+            <div className="fg"><label className="fl">Titolo *</label><input className="fi" value={form.title} onChange={e=>setForm({...form,title:e.target.value})} /></div>
+            <div className="fr">
+              <div className="fg"><label className="fl">Orario</label><input className="fi" type="time" value={form.time} onChange={e=>setForm({...form,time:e.target.value})} /></div>
+              <div className="fg"><label className="fl">Tipo</label><select className="fsel" value={form.tipo} onChange={e=>setForm({...form,tipo:e.target.value})}>{Object.keys(TC).map(t=><option key={t}>{t}</option>)}</select></div>
+            </div>
+            <div className="fg"><label className="fl">Note</label><input className="fi" value={form.note} onChange={e=>setForm({...form,note:e.target.value})} /></div>
+            <button className="btn btn-p btn-fw" onClick={addEvent} disabled={saving}>{saving?<><span className="spin"/>&nbsp;Salvo...</>:"Salva"}</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── SALUTE ───────────────────────────────────────────────────────────────────
+function SaluteModule() {
+  const [figli, saveFigli] = useDB("salute-figli");
+  const [sel, setSel] = useState(null);
+  const [modal, setModal] = useState(false);
+  const [addF, setAddF] = useState(false);
+  const [nomeF, setNomeF] = useState("");
+  const [form, setForm] = useState({tipo:"Farmaco",nome:"",dose:"",frequenza:"",note:""});
+  const [saving, setSaving] = useState(false);
+
+  const cf = figli.find(f=>f.id===sel) || figli[0];
+  useEffect(()=>{ if(figli.length>0&&!sel) setSel(figli[0].id); },[figli]);
+
+  const createF = async () => {
+    if(!nomeF) return; setSaving(true);
+    const f={id:uid(),nome:nomeF,cure:[]}; await saveFigli([...figli,f]); setSel(f.id); setNomeF(""); setAddF(false); setSaving(false);
+  };
+  const addCura = async () => {
+    if(!form.nome) return; setSaving(true);
+    await saveFigli(figli.map(f=>f.id===cf.id?{...f,cure:[...(f.cure||[]),{id:uid(),...form,dato:false}]}:f));
+    setForm({tipo:"Farmaco",nome:"",dose:"",frequenza:"",note:""}); setModal(false); setSaving(false);
+  };
+
+  const TICONS = {Farmaco:"💊",Vitamina:"🌿",Vaccino:"💉",Terapia:"🏥",Altro:"📝"};
+
+  return (
+    <div>
+      <div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:20,alignItems:"center"}}>
+        {figli.map(f=><button key={f.id} className={`btn${sel===f.id?" btn-p":" btn-g"}`} onClick={()=>setSel(f.id)}>{f.nome}</button>)}
+        {addF ? (
+          <div style={{display:"flex",gap:6}}>
+            <input className="fi" style={{width:140}} value={nomeF} onChange={e=>setNomeF(e.target.value)} placeholder="Nome..." onKeyPress={e=>e.key==="Enter"&&createF()} />
+            <button className="btn btn-p btn-sm" onClick={createF} disabled={saving}>{saving?"...":"Aggiungi"}</button>
+            <button className="btn btn-g btn-sm" onClick={()=>setAddF(false)}>Annulla</button>
+          </div>
+        ) : <button className="btn btn-g btn-sm" onClick={()=>setAddF(true)}>+ Figlio</button>}
+      </div>
+      {cf && (
+        <div>
+          <div style={{display:"flex",justifyContent:"space-between",marginBottom:16}}>
+            <h3 style={{fontFamily:"Nunito",fontWeight:700,fontSize:18}}>💊 Cure di {cf.nome}</h3>
+            <button className="btn btn-p btn-sm" onClick={()=>setModal(true)}>+ Cura</button>
+          </div>
+          {(cf.cure||[]).length===0 ? <div className="alert al-g">Nessuna cura registrata</div> :
+            (cf.cure||[]).map(c=>(
+              <div key={c.id} className="li" style={{background:c.dato?"#f0fdf4":"white"}}>
+                <span style={{fontSize:20}}>{TICONS[c.tipo]||"💊"}</span>
+                <div style={{flex:1}}>
+                  <div style={{fontWeight:600,fontSize:14}}>{c.nome}</div>
+                  <div style={{fontSize:12,color:"var(--muted)"}}>{c.dose} · {c.frequenza}</div>
+                </div>
+                <button className={`btn btn-sm${c.dato?" btn-p":" btn-g"}`} onClick={()=>saveFigli(figli.map(f=>f.id===cf.id?{...f,cure:f.cure.map(x=>x.id===c.id?{...x,dato:!x.dato}:x)}:f))}>{c.dato?"✓ Dato":"Segna"}</button>
+                <button className="ib" onClick={()=>saveFigli(figli.map(f=>f.id===cf.id?{...f,cure:f.cure.filter(x=>x.id!==c.id)}:f))}>🗑</button>
+              </div>
+            ))
+          }
+        </div>
+      )}
+      {!cf && <div className="alert al-g">Aggiungi un figlio per iniziare.</div>}
+      {modal && cf && (
+        <div className="mo" onClick={e=>e.target===e.currentTarget&&setModal(false)}>
+          <div className="mcard">
+            <div className="mh"><div className="mt">Cura per {cf.nome}</div><button className="mc" onClick={()=>setModal(false)}>✕</button></div>
+            <div className="fg"><label className="fl">Tipo</label><select className="fsel" value={form.tipo} onChange={e=>setForm({...form,tipo:e.target.value})}>{Object.keys(TICONS).map(t=><option key={t}>{t}</option>)}</select></div>
+            <div className="fg"><label className="fl">Nome *</label><input className="fi" value={form.nome} onChange={e=>setForm({...form,nome:e.target.value})} /></div>
+            <div className="fr">
+              <div className="fg"><label className="fl">Dose</label><input className="fi" value={form.dose} onChange={e=>setForm({...form,dose:e.target.value})} placeholder="5ml, 1 compressa..." /></div>
+              <div className="fg"><label className="fl">Frequenza</label><input className="fi" value={form.frequenza} onChange={e=>setForm({...form,frequenza:e.target.value})} placeholder="2x al giorno..." /></div>
+            </div>
+            <button className="btn btn-p btn-fw" onClick={addCura} disabled={saving}>{saving?<><span className="spin"/>&nbsp;Salvo...</>:"Salva"}</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── TASK ─────────────────────────────────────────────────────────────────────
+function TaskModule({ profile }) {
+  const [tasks, save] = useDB(`tasks-${profile.id}`);
+  const [filter, setFilter] = useState("aperti");
+  const [modal, setModal] = useState(false);
+  const [form, setForm] = useState({title:"",note:"",prio:"media",cat:"Casa",due:""});
+  const [saving, setSaving] = useState(false);
+
+  const add = async () => {
+    if(!form.title) return; setSaving(true);
+    await save([...tasks,{id:uid(),...form,done:false}]);
+    setForm({title:"",note:"",prio:"media",cat:"Casa",due:""}); setModal(false); setSaving(false);
+  };
+
+  const filtered = tasks.filter(t => {
+    if(filter==="aperti") return !t.done;
+    if(filter==="completati") return t.done;
+    if(filter==="scaduti") return !t.done&&t.due&&daysUntil(t.due)<0;
+    return true;
+  });
+
+  const PC = {alta:"var(--red)",media:"var(--amber)",bassa:"var(--primary)"};
+
+  return (
+    <div>
+      <div style={{display:"flex",justifyContent:"space-between",marginBottom:16}}>
+        <div style={{fontSize:13,color:"var(--muted)"}}>🔒 Solo tu vedi questi task</div>
+        <button className="btn btn-p" onClick={()=>setModal(true)}>+ Nuovo task</button>
+      </div>
+      <div className="tabs">
+        {[["aperti","Aperti"],["scaduti","Scaduti"],["completati","Completati"]].map(([v,l])=>(
+          <div key={v} className={`tab${filter===v?" active":""}`} onClick={()=>setFilter(v)}>{l}</div>
+        ))}
+      </div>
+      {filtered.map(t => {
+        const du = daysUntil(t.due);
+        return (
+          <div key={t.id} style={{display:"flex",gap:10,padding:12,borderRadius:10,border:"1px solid var(--border)",marginBottom:8,background:"white",opacity:t.done?.6:1}}>
+            <div style={{width:4,borderRadius:2,background:PC[t.prio],alignSelf:"stretch"}}/>
+            <input type="checkbox" checked={t.done} onChange={()=>save(tasks.map(x=>x.id===t.id?{...x,done:!x.done}:x))} style={{marginTop:2}}/>
+            <div style={{flex:1}}>
+              <div style={{fontWeight:600,fontSize:14,textDecoration:t.done?"line-through":"none"}}>{t.title}</div>
+              {t.note&&<div style={{fontSize:12,color:"var(--muted)",marginTop:2}}>{t.note}</div>}
+              <div style={{display:"flex",gap:6,marginTop:6,flexWrap:"wrap"}}>
+                <span className="badge bgr" style={{fontSize:10}}>{t.cat}</span>
+                <span className="badge" style={{fontSize:10,background:PC[t.prio]+"22",color:PC[t.prio]}}>Priorità {t.prio}</span>
+                {t.due&&<span className={`badge${du!==null&&du<0?" br":du!==null&&du<=3?" ba":" bb"}`} style={{fontSize:10}}>{du===null?"":du<0?"Scaduta":du===0?"Oggi":`${du}gg`} {fmtDate(t.due)}</span>}
+              </div>
+            </div>
+            <button className="ib" onClick={()=>save(tasks.filter(x=>x.id!==t.id))}>🗑</button>
+          </div>
+        );
+      })}
+      {filtered.length===0&&<div className="alert al-g">Nessun task in questa categoria 🎉</div>}
+      {modal && (
+        <div className="mo" onClick={e=>e.target===e.currentTarget&&setModal(false)}>
+          <div className="mcard">
+            <div className="mh"><div className="mt">Nuovo task 🔒</div><button className="mc" onClick={()=>setModal(false)}>✕</button></div>
+            <div className="fg"><label className="fl">Titolo *</label><input className="fi" value={form.title} onChange={e=>setForm({...form,title:e.target.value})} /></div>
+            <div className="fg"><label className="fl">Note</label><input className="fi" value={form.note} onChange={e=>setForm({...form,note:e.target.value})} /></div>
+            <div className="fr">
+              <div className="fg"><label className="fl">Priorità</label><select className="fsel" value={form.prio} onChange={e=>setForm({...form,prio:e.target.value})}><option value="alta">🔴 Alta</option><option value="media">🟡 Media</option><option value="bassa">🟢 Bassa</option></select></div>
+              <div className="fg"><label className="fl">Scadenza</label><input className="fi" type="date" value={form.due} onChange={e=>setForm({...form,due:e.target.value})} /></div>
+            </div>
+            <div className="fg"><label className="fl">Categoria</label><select className="fsel" value={form.cat} onChange={e=>setForm({...form,cat:e.target.value})}>{["Casa","Lavoro","Salute","Scuola","Spesa","Altro"].map(c=><option key={c}>{c}</option>)}</select></div>
+            <button className="btn btn-p btn-fw" onClick={add} disabled={saving}>{saving?<><span className="spin"/>&nbsp;Salvo...</>:"Salva task"}</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Mount the app
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(React.createElement(App));
+  </script>
+</body>
+</html>
